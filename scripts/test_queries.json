@@ -1,0 +1,148 @@
+[
+  {
+    "query": "尘盒未安装报警但已装尘盒怎么处理？",
+    "relevant_doc_ids": [136, 326],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）：包含报警提示原文等精确关键词"
+  },
+  {
+    "query": "滤网堵塞报警如何解决？",
+    "relevant_doc_ids": [137, 327],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+  {
+    "query": "WiFi模块故障报警怎么办？",
+    "relevant_doc_ids": [146, 341],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+  {
+    "query": "滚刷故障报警如何处理？",
+    "relevant_doc_ids": [144, 307],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+  {
+    "query": "防跌落传感器故障报警怎么解决？",
+    "relevant_doc_ids": [147, 319],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+  {
+    "query": "拖地系统故障报警怎么处理？",
+    "relevant_doc_ids": [141, 240],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+  {
+    "query": "回充传感器故障报警怎么办？",
+    "relevant_doc_ids": [143, 390],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+  {
+    "query": "集尘系统故障报警如何解决？",
+    "relevant_doc_ids": [149, 331],
+    "category": "error_code",
+    "category_desc": "错误码/精确关键词类（BM25强项）"
+  },
+
+  {
+    "query": "机器人按了开关完全没反应，灯也不亮",
+    "relevant_doc_ids": [300, 450],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）：口语化描述，不含文档中的精确关键词"
+  },
+  {
+    "query": "拖着地突然就停那儿不动了",
+    "relevant_doc_ids": [244, 313],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+  {
+    "query": "机器人像迷路了一样在家里乱撞",
+    "relevant_doc_ids": [304, 320, 164],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+  {
+    "query": "充满电没一会儿就没电了，越来越不耐用",
+    "relevant_doc_ids": [125, 311],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+  {
+    "query": "拖完地地上留了一道一道的印子",
+    "relevant_doc_ids": [218, 114],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+  {
+    "query": "扫完自己找不到回去的路",
+    "relevant_doc_ids": [102, 309, 109],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+  {
+    "query": "机器人在厚地毯上缠住走不动了",
+    "relevant_doc_ids": [174, 422, 343],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+  {
+    "query": "扫地时灰都吹起来了就是吸不进去",
+    "relevant_doc_ids": [490, 306],
+    "category": "semantic",
+    "category_desc": "语义类（向量强项）"
+  },
+
+  {
+    "query": "HEPA滤网能用清水冲了接着用吗？",
+    "relevant_doc_ids": [122, 620],
+    "category": "hybrid",
+    "category_desc": "混合类：既有HEPA等精确关键词，又需要语义理解"
+  },
+  {
+    "query": "机器人提示电池故障还能继续用吗？",
+    "relevant_doc_ids": [138, 361],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  },
+  {
+    "query": "电动拖布不转了是什么原因？",
+    "relevant_doc_ids": [214, 316],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  },
+  {
+    "query": "水箱密封圈多久需要换一次？",
+    "relevant_doc_ids": [256, 625, 210],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  },
+  {
+    "query": "机器人跨越门槛后拖地功能自己关了",
+    "relevant_doc_ids": [254],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  },
+  {
+    "query": "自动洗拖布机型清洁仓提示水位异常",
+    "relevant_doc_ids": [243],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  },
+  {
+    "query": "主刷缠了头发怎么清理比较好？",
+    "relevant_doc_ids": [134, 306],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  },
+  {
+    "query": "南方回南天拖地需要注意什么？",
+    "relevant_doc_ids": [265, 658],
+    "category": "hybrid",
+    "category_desc": "混合类"
+  }
+]

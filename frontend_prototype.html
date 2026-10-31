@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智扫通智能客服 - 原型预览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #1a1a2e; }
+
+  /* ========== 登录页 ========== */
+  .login-page { display: flex; height: 100vh; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .login-card { background: #fff; border-radius: 16px; padding: 40px; width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .login-logo { text-align: center; margin-bottom: 24px; }
+  .login-logo .icon { font-size: 48px; }
+  .login-logo h1 { font-size: 24px; margin-top: 8px; color: #1a1a2e; }
+  .login-logo p { font-size: 13px; color: #888; margin-top: 4px; }
+  .tab-switch { display: flex; margin-bottom: 24px; background: #f0f2f5; border-radius: 8px; padding: 4px; }
+  .tab-switch .tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; border-radius: 6px; font-size: 14px; color: #666; transition: all 0.2s; }
+  .tab-switch .tab.active { background: #fff; color: #667eea; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; font-weight: 500; }
+  .form-group input { width: 100%; padding: 12px 14px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; outline: none; }
+  .form-group input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+  .btn-primary { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; }
+  .btn-primary:hover { box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+  .btn-primary:active { transform: scale(0.98); }
+  .login-tip { text-align: center; margin-top: 16px; font-size: 12px; color: #999; }
+  .login-tip span { color: #667eea; cursor: pointer; }
+
+  /* ========== 对话页 ========== */
+  .chat-page { display: none; height: 100vh; }
+  .chat-page.active { display: flex; }
+  .sidebar { width: 260px; background: #1a1a2e; color: #fff; display: flex; flex-direction: column; }
+  .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-header .brand { display: flex; align-items: center; gap: 10px; }
+  .sidebar-header .brand .icon { font-size: 24px; }
+  .sidebar-header .brand h2 { font-size: 16px; }
+  .new-chat-btn { margin: 16px; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s; }
+  .new-chat-btn:hover { background: rgba(255,255,255,0.2); }
+  .conv-list { flex: 1; overflow-y: auto; padding: 0 12px; }
+  .conv-group-title { font-size: 11px; color: rgba(255,255,255,0.4); padding: 12px 8px 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .conv-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+  .conv-item:hover { background: rgba(255,255,255,0.08); }
+  .conv-item.active { background: rgba(102,126,234,0.3); }
+  .conv-item .conv-icon { font-size: 14px; opacity: 0.7; }
+  .conv-item .conv-title { font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv-item .conv-del { opacity: 0; font-size: 12px; padding: 2px 6px; border-radius: 4px; transition: opacity 0.2s; }
+  .conv-item:hover .conv-del { opacity: 0.6; }
+  .conv-item .conv-del:hover { opacity: 1; background: rgba(255,80,80,0.3); }
+  .conv-empty { text-align: center; padding: 40px 20px; font-size: 12px; color: rgba(255,255,255,0.3); }
+  .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .sidebar-footer .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+  .sidebar-footer .user-info { flex: 1; }
+  .sidebar-footer .user-name { font-size: 13px; font-weight: 500; }
+  .sidebar-footer .user-role { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .sidebar-footer .logout { font-size: 16px; opacity: 0.6; }
+
+  /* 对话主区域 */
+  .chat-main { flex: 1; display: flex; flex-direction: column; background: #f5f7fa; }
+  .chat-header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; }
+  .chat-header .chat-title { font-size: 16px; font-weight: 600; }
+  .chat-header .chat-status { font-size: 12px; color: #52c41a; display: flex; align-items: center; gap: 4px; }
+  .chat-header .chat-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #52c41a; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 24px; }
+  .message-wrapper { display: flex; margin-bottom: 20px; gap: 10px; }
+  .message-wrapper.user { flex-direction: row-reverse; }
+  .message-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .message-wrapper.assistant .message-avatar { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .message-wrapper.user .message-avatar { background: #e8e8e8; }
+  .message-bubble { max-width: 70%; padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; }
+  .message-wrapper.assistant .message-bubble { background: #fff; border: 1px solid #e8e8e8; border-top-left-radius: 4px; }
+  .message-wrapper.user .message-bubble { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border-top-right-radius: 4px; }
+
+  /* Agent 思考过程卡片 */
+  .thought-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+  .thought-header { padding: 8px 12px; background: #f3f4f6; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 13px; font-weight: 500; color: #4b5563; }
+  .thought-header .thought-title { display: flex; align-items: center; gap: 6px; }
+  .thought-header .thought-toggle { font-size: 10px; transition: transform 0.2s; }
+  .thought-card.collapsed .thought-toggle { transform: rotate(-90deg); }
+  .thought-body { padding: 10px 12px; font-size: 12px; color: #6b7280; line-height: 1.7; }
+  .thought-card.collapsed .thought-body { display: none; }
+  .thought-step { display: flex; gap: 6px; margin-bottom: 4px; }
+  .thought-step .step-icon { flex-shrink: 0; }
+  .thought-step .step-text { flex: 1; }
+  .thought-step.done .step-text { color: #52c41a; }
+  .thought-step.running .step-text { color: #667eea; }
+
+  /* 打字机光标 */
+  .typing-cursor { display: inline-block; width: 2px; height: 14px; background: #667eea; margin-left: 2px; animation: blink 1s infinite; vertical-align: middle; }
+  @keyframes blink { 0%,50% { opacity: 1; } 51%,100% { opacity: 0; } }
+
+  /* 输入区域 */
+  .chat-input-area { padding: 16px 24px 20px; background: #fff; border-top: 1px solid #e8e8e8; }
+  .input-wrapper { display: flex; gap: 10px; align-items: flex-end; background: #f5f7fa; border: 1px solid #e0e0e0; border-radius: 12px; padding: 8px; transition: border-color 0.2s; }
+  .input-wrapper:focus-within { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+  .input-wrapper textarea { flex: 1; border: none; background: transparent; resize: none; outline: none; font-size: 14px; line-height: 1.5; padding: 6px 8px; max-height: 120px; min-height: 24px; font-family: inherit; }
+  .send-btn { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: transform 0.1s, opacity 0.2s; flex-shrink: 0; }
+  .send-btn:hover { box-shadow: 0 2px 8px rgba(102,126,234,0.4); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .input-tip { text-align: center; font-size: 11px; color: #bbb; margin-top: 8px; }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+  /* 欢迎页 */
+  .welcome { text-align: center; padding: 60px 20px; }
+  .welcome .welcome-icon { font-size: 64px; margin-bottom: 16px; }
+  .welcome h2 { font-size: 22px; margin-bottom: 8px; color: #1a1a2e; }
+  .welcome p { font-size: 14px; color: #888; margin-bottom: 32px; }
+  .quick-questions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 600px; margin: 0 auto; }
+  .quick-q { padding: 10px 18px; background: #fff; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; color: #555; }
+  .quick-q:hover { border-color: #667eea; color: #667eea; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.15); }
+
+  /* Toast 提示 */
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Toast 提示 -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== 登录页 ========== -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">🤖</div>
+      <h1>智扫通智能客服</h1>
+      <p>基于 RAG 与 Agent 的扫地机器人智能助手</p>
+    </div>
+    <div class="tab-switch">
+      <div class="tab active" onclick="switchTab('login')">登录</div>
+      <div class="tab" onclick="switchTab('register')">注册</div>
+    </div>
+    <div id="loginForm">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="loginUsername" placeholder="请输入用户名">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPassword" placeholder="请输入密码">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">登 录</button>
+    </div>
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="regUsername" placeholder="3-50个字符">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="regPassword" placeholder="至少6个字符">
+      </div>
+      <div class="form-group">
+        <label>确认密码</label>
+        <input type="password" id="regConfirm" placeholder="再次输入密码">
+      </div>
+      <button class="btn-primary" onclick="doRegister()">注 册</button>
+    </div>
+    <div class="login-tip">
+      <span onclick="switchTab('register')" id="tipText">还没有账号？立即注册</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 对话页 ========== -->
+<div class="chat-page" id="chatPage">
+  <!-- 左侧栏 -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="icon">🤖</span>
+        <h2>智扫通</h2>
+      </div>
+    </div>
+    <div class="new-chat-btn" onclick="newChat()">
+      <span>＋</span> 新建对话
+    </div>
+    <div class="conv-list" id="convList"></div>
+    <div class="sidebar-footer" onclick="logout()">
+      <div class="avatar" id="userAvatar">U</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">用户</div>
+        <div class="user-role">普通用户</div>
+      </div>
+      <span class="logout">⏻</span>
+    </div>
+  </div>
+
+  <!-- 对话主区域 -->
+  <div class="chat-main">
+    <div class="chat-header">
+      <div class="chat-title" id="chatTitle">新对话</div>
+      <div class="chat-status">在线</div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-area">
+      <div class="input-wrapper">
+        <textarea id="msgInput" placeholder="输入你的问题，回车发送，Shift+回车换行" rows="1" onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="input-tip">智扫通可能会出错，请核实重要信息 · 对话已自动保存</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  localStorage 数据持久化层
+// ============================================================
+const STORAGE_KEYS = {
+  USER: 'zhisaotong_user',
+  CONVERSATIONS: 'zhisaotong_conversations',
+  CURRENT_CONV_ID: 'zhisaotong_current_conv_id',
+};
+
+// 获取当前登录用户
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.USER)) || null;
+  } catch { return null; }
+}
+
+// 保存用户登录状态
+function saveUser(user) {
+  localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+}
+
+// 清除用户登录状态
+function clearUser() {
+  localStorage.removeItem(STORAGE_KEYS.USER);
+}
+
+// 获取所有对话
+function getConversations() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.CONVERSATIONS)) || [];
+  } catch { return []; }
+}
+
+// 保存所有对话
+function saveConversations(convs) {
+  localStorage.setItem(STORAGE_KEYS.CONVERSATIONS, JSON.stringify(convs));
+}
+
+// 获取当前对话ID
+function getCurrentConvId() {
+  const id = localStorage.getItem(STORAGE_KEYS.CURRENT_CONV_ID);
+  return id ? parseInt(id) : null;
+}
+
+// 保存当前对话ID
+function saveCurrentConvId(id) {
+  if (id === null) localStorage.removeItem(STORAGE_KEYS.CURRENT_CONV_ID);
+  else localStorage.setItem(STORAGE_KEYS.CURRENT_CONV_ID, id.toString());
+}
+
+// 根据ID获取对话
+function getConversationById(id) {
+  return getConversations().find(c => c.id === id) || null;
+}
+
+// 更新对话（保存到 localStorage）
+function updateConversation(conv) {
+  const convs = getConversations();
+  const idx = convs.findIndex(c => c.id === conv.id);
+  if (idx >= 0) convs[idx] = conv;
+  else convs.unshift(conv);
+  saveConversations(convs);
+}
+
+// 删除对话
+function deleteConversation(id) {
+  const convs = getConversations().filter(c => c.id !== id);
+  saveConversations(convs);
+  if (getCurrentConvId() === id) saveCurrentConvId(null);
+}
+
+// 生成新对话ID
+function genConvId() {
+  return Date.now();
+}
+
+// Toast 提示
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ============================================================
+//  登录/注册
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (tab === 'login') {
+    document.querySelector('.tab:first-child').classList.add('active');
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('tipText').textContent = '还没有账号？立即注册';
+    document.getElementById('tipText').onclick = () => switchTab('register');
+  } else {
+    document.querySelector('.tab:last-child').classList.add('active');
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+    document.getElementById('tipText').textContent = '已有账号？立即登录';
+    document.getElementById('tipText').onclick = () => switchTab('login');
+  }
+}
+
+function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!username || !password) { showToast('请输入用户名和密码'); return; }
+  // 模拟登录成功
+  const user = { username, loginAt: new Date().toISOString() };
+  saveUser(user);
+  enterChatPage(user);
+  showToast('登录成功');
+}
+
+function doRegister() {
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const confirm = document.getElementById('regConfirm').value;
+  if (!username || username.length < 3) { showToast('用户名至少3个字符'); return; }
+  if (!password || password.length < 6) { showToast('密码至少6个字符'); return; }
+  if (password !== confirm) { showToast('两次密码不一致'); return; }
+  // 模拟注册成功，自动登录
+  const user = { username, loginAt: new Date().toISOString() };
+  saveUser(user);
+  enterChatPage(user);
+  showToast('注册成功，已自动登录');
+}
+
+function logout() {
+  if (!confirm('确定退出登录吗？对话历史会保留。')) return;
+  clearUser();
+  saveCurrentConvId(null);
+  document.getElementById('chatPage').classList.remove('active');
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+function enterChatPage(user) {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('chatPage').classList.add('active');
+  document.getElementById('userName').textContent = user.username;
+  document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+  // 恢复对话列表和当前对话
+  renderConvList();
+  const currentId = getCurrentConvId();
+  if (currentId && getConversationById(currentId)) {
+    loadConversation(currentId);
+  } else {
+    newChat(false);
+  }
+}
+
+// ============================================================
+//  对话列表渲染
+// ============================================================
+function renderConvList() {
+  const convs = getConversations();
+  const listEl = document.getElementById('convList');
+  if (convs.length === 0) {
+    listEl.innerHTML = '<div class="conv-empty">还没有对话，点击上方新建</div>';
+    return;
+  }
+  // 按时间分组：今天 / 更早
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayConvs = [];
+  const earlierConvs = [];
+  convs.forEach(c => {
+    const date = new Date(c.createdAt);
+    if (date >= today) todayConvs.push(c);
+    else earlierConvs.push(c);
+  });
+
+  let html = '';
+  if (todayConvs.length > 0) {
+    html += '<div class="conv-group-title">今天</div>';
+    todayConvs.forEach(c => { html += convItemHtml(c); });
+  }
+  if (earlierConvs.length > 0) {
+    html += '<div class="conv-group-title">更早</div>';
+    earlierConvs.forEach(c => { html += convItemHtml(c); });
+  }
+  listEl.innerHTML = html;
+}
+
+function convItemHtml(conv) {
+  const active = getCurrentConvId() === conv.id ? 'active' : '';
+  return `<div class="conv-item ${active}" onclick="selectConv(${conv.id})">
+    <span class="conv-icon">💬</span>
+    <span class="conv-title">${escapeHtml(conv.title)}</span>
+    <span class="conv-del" onclick="event.stopPropagation();delConv(${conv.id})">🗑</span>
+  </div>`;
+}
+
+// ============================================================
+//  对话操作
+// ============================================================
+let isGenerating = false;
+
+function newChat(saveToStorage = true) {
+  const id = genConvId();
+  const conv = {
+    id,
+    title: '新对话',
+    createdAt: new Date().toISOString(),
+    messages: [],
+  };
+  if (saveToStorage) updateConversation(conv);
+  saveCurrentConvId(id);
+  renderConvList();
+  document.getElementById('chatTitle').textContent = conv.title;
+  renderWelcome();
+}
+
+function selectConv(id) {
+  saveCurrentConvId(id);
+  renderConvList();
+  loadConversation(id);
+}
+
+function loadConversation(id) {
+  const conv = getConversationById(id);
+  if (!conv) { newChat(); return; }
+  document.getElementById('chatTitle').textContent = conv.title;
+  const msgEl = document.getElementById('chatMessages');
+  if (conv.messages.length === 0) {
+    renderWelcome();
+    return;
+  }
+  msgEl.innerHTML = '';
+  conv.messages.forEach(msg => {
+    if (msg.role === 'user') {
+      msgEl.insertAdjacentHTML('beforeend', userMessageHtml(msg.content));
+    } else {
+      msgEl.insertAdjacentHTML('beforeend', aiMessageHtml(msg.content, msg.thought || null));
+    }
+  });
+  scrollToBottom();
+}
+
+function delConv(id) {
+  if (!confirm('确定删除这个对话吗？')) return;
+  deleteConversation(id);
+  renderConvList();
+  if (getCurrentConvId() === null || !getConversationById(getCurrentConvId())) {
+    const convs = getConversations();
+    if (convs.length > 0) selectConv(convs[0].id);
+    else newChat();
+  }
+  showToast('对话已删除');
+}
+
+function renderWelcome() {
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="welcome" id="welcomeArea">
+      <div class="welcome-icon">🤖</div>
+      <h2>你好，我是智扫通智能客服</h2>
+      <p>有任何扫地机器人相关的问题，都可以问我</p>
+      <div class="quick-questions">
+        <div class="quick-q" onclick="sendQuick('机器人不开机怎么办')">机器人不开机怎么办</div>
+        <div class="quick-q" onclick="sendQuick('扫地机器人怎么选')">扫地机器人怎么选</div>
+        <div class="quick-q" onclick="sendQuick('日常怎么维护保养')">日常怎么维护保养</div>
+        <div class="quick-q" onclick="sendQuick('吸力变小了怎么办')">吸力变小了怎么办</div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+//  消息渲染 HTML
+// ============================================================
+function userMessageHtml(content) {
+  return `<div class="message-wrapper user">
+    <div class="message-avatar">👤</div>
+    <div class="message-bubble">${escapeHtml(content)}</div>
+  </div>`;
+}
+
+function aiMessageHtml(content, thought) {
+  let thoughtHtml = '';
+  if (thought && thought.length > 0) {
+    thoughtHtml = `<div class="thought-card">
+      <div class="thought-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="thought-title">🧠 Agent 思考过程</span>
+        <span class="thought-toggle">▼</span>
+      </div>
+      <div class="thought-body">
+        ${thought.map(t => `<div class="thought-step done"><span class="step-icon">✓</span><span class="step-text">${escapeHtml(t)}</span></div>`).join('')}
+      </div>
+    </div>`;
+  }
+  return `<div class="message-wrapper assistant">
+    <div class="message-avatar">🤖</div>
+    <div class="message-bubble">${thoughtHtml}${escapeHtml(content)}</div>
+  </div>`;
+}
+
+// ============================================================
+//  发送消息
+// ============================================================
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('msgInput').value = text;
+  sendMessage();
+}
+
+function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || isGenerating) return;
+
+  // 确保有当前对话
+  let convId = getCurrentConvId();
+  let conv = convId ? getConversationById(convId) : null;
+  if (!conv) {
+    convId = genConvId();
+    conv = { id: convId, title: text.slice(0, 20) || '新对话', createdAt: new Date().toISOString(), messages: [] };
+    updateConversation(conv);
+    saveCurrentConvId(convId);
+    renderConvList();
+    document.getElementById('chatTitle').textContent = conv.title;
+  }
+
+  // 隐藏欢迎页
+  const welcome = document.getElementById('welcomeArea');
+  if (welcome) welcome.remove();
+
+  // 如果是新对话的第一条消息，用消息内容作为标题
+  if (conv.messages.length === 0 && conv.title === '新对话') {
+    conv.title = text.slice(0, 20);
+    document.getElementById('chatTitle').textContent = conv.title;
+    updateConversation(conv);
+    renderConvList();
+  }
+
+  // 添加用户消息到页面
+  document.getElementById('chatMessages').insertAdjacentHTML('beforeend', userMessageHtml(text));
+  input.value = '';
+  scrollToBottom();
+
+  // 保存用户消息到 localStorage
+  conv.messages.push({ role: 'user', content: text, createdAt: new Date().toISOString() });
+  updateConversation(conv);
+
+  // 模拟 AI 流式回复
+  simulateAIResponse(convId, text);
+}
+
+// ============================================================
+//  模拟 AI 流式回复（带思考过程 + 逐字输出 + 自动保存）
+// ============================================================
+async function simulateAIResponse(convId, userText) {
+  isGenerating = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  // 创建 AI 消息占位（带思考过程卡片 + 空内容 + 打字光标）
+  const msgDomId = 'ai-' + Date.now();
+  const thoughtSteps = [];
+  document.getElementById('chatMessages').insertAdjacentHTML('beforeend', `
+    <div class="message-wrapper assistant" id="${msgDomId}">
+      <div class="message-avatar">🤖</div>
+      <div class="message-bubble">
+        <div class="thought-card" id="thought-${msgDomId}">
+          <div class="thought-header" onclick="this.parentElement.classList.toggle('collapsed')">
+            <span class="thought-title">🧠 Agent 思考过程</span>
+            <span class="thought-toggle">▼</span>
+          </div>
+          <div class="thought-body" id="thought-body-${msgDomId}">
+            <div class="thought-step running"><span class="step-icon">⏳</span><span class="step-text">任务规划中...</span></div>
+          </div>
+        </div>
+        <span id="content-${msgDomId}"></span><span class="typing-cursor" id="cursor-${msgDomId}"></span>
+      </div>
+    </div>`);
+  scrollToBottom();
+
+  const contentEl = document.getElementById('content-' + msgDomId);
+  const cursorEl = document.getElementById('cursor-' + msgDomId);
+  const thoughtBody = document.getElementById('thought-body-' + msgDomId);
+
+  // 思考过程逐步出现
+  await sleep(400);
+  thoughtSteps.push('任务规划：共2步 - 1.检索知识库 2.生成回答');
+  thoughtBody.innerHTML = thoughtStepsHtml(thoughtSteps, '调用工具 rag_summarize 检索中...');
+  scrollToBottom();
+
+  await sleep(600);
+  thoughtSteps.push('调用工具 rag_summarize → 找到3条相关文档');
+  thoughtBody.innerHTML = thoughtStepsHtml(thoughtSteps, '调用工具 bge_rerank 重排序中...');
+  scrollToBottom();
+
+  await sleep(500);
+  thoughtSteps.push('调用工具 bge_rerank → 重排序完成');
+  thoughtBody.innerHTML = thoughtStepsHtml(thoughtSteps, '生成最终回答中...');
+  scrollToBottom();
+
+  // 逐字输出回答
+  const reply = generateReply(userText);
+  for (let i = 0; i < reply.length; i++) {
+    contentEl.textContent += reply[i];
+    if (i % 3 === 0) scrollToBottom();
+    await sleep(20 + Math.random() * 30);
+  }
+
+  // 思考过程标记完成
+  thoughtSteps.push('生成最终回答');
+  thoughtBody.innerHTML = thoughtStepsHtml(thoughtSteps, null);
+
+  cursorEl.remove();
+  scrollToBottom();
+
+  // 保存 AI 回复到 localStorage
+  const conv = getConversationById(convId);
+  if (conv) {
+    conv.messages.push({
+      role: 'assistant',
+      content: reply,
+      thought: thoughtSteps,
+      createdAt: new Date().toISOString(),
+    });
+    updateConversation(conv);
+  }
+
+  isGenerating = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function thoughtStepsHtml(doneSteps, runningStep) {
+  let html = doneSteps.map(s =>
+    `<div class="thought-step done"><span class="step-icon">✓</span><span class="step-text">${escapeHtml(s)}</span></div>`
+  ).join('');
+  if (runningStep) {
+    html += `<div class="thought-step running"><span class="step-icon">⏳</span><span class="step-text">${escapeHtml(runningStep)}</span></div>`;
+  }
+  return html;
+}
+
+// ============================================================
+//  工具函数
+// ============================================================
+function generateReply(userText) {
+  if (userText.includes('不开机') || userText.includes('开不了')) {
+    return '机器人不开机通常有以下几个原因，请按顺序排查：\n\n1. 检查电源适配器是否插好，插座是否有电\n2. 长按电源键10-15秒强制重置后再开机\n3. 长时间未使用可能电池过度放电，充电30分钟后再试\n4. 以上都无效可能是硬件故障，建议联系售后检测';
+  }
+  if (userText.includes('选') || userText.includes('买') || userText.includes('推荐')) {
+    return '选购扫地机器人主要看以下几个维度：\n\n1. 导航方式：优先选激光导航（LDS），比视觉导航更稳定\n2. 吸力大小：日常家用2000Pa以上足够，有宠物建议3000Pa+\n3. 电池容量：建议5000mAh以上，大户型需要更长续航\n4. 拖地功能：有拖地需求选扫拖一体，注意是否支持自动洗拖布\n5. 品牌售后：优先选大品牌，售后和配件更有保障';
+  }
+  if (userText.includes('维护') || userText.includes('保养') || userText.includes('清理')) {
+    return '日常维护保养建议：\n\n1. 每次使用后清理尘盒，建议每周彻底清洗一次\n2. 滚刷每周清理一次缠绕的毛发，每3-6个月更换\n3. 边刷每月清理一次，注意不要强行拉扯\n4. 滤网每周拍打除尘，建议每1-2个月更换\n5. 传感器（悬崖传感器、碰撞传感器）每月用干布擦拭\n6. 电池长期不用时充至50%电量，放在阴凉干燥处保存';
+  }
+  if (userText.includes('吸力') || userText.includes('变小') || userText.includes('弱')) {
+    return '吸力变小通常有以下几个原因：\n\n1. 尘盒已满：清空尘盒后再试\n2. 滤网堵塞：取出滤网拍打除尘或更换新滤网\n3. 滚刷缠绕毛发：清理滚刷上的毛发和杂物\n4. 吸口堵塞：检查主吸口是否有异物堵塞\n5. 吸力档位设置：确认是否误触调到了静音/节能模式\n6. 电机老化：使用多年后电机性能下降，需联系售后检测';
+  }
+  return '好的，关于「' + userText + '」这个问题，我来为你解答。\n\n根据知识库中的相关资料，建议你从以下几个方面入手排查和处理。如果问题比较复杂，也可以随时联系品牌售后获取专业帮助。\n\n还有其他问题可以继续问我。';
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('chatMessages');
+  el.scrollTop = el.scrollHeight;
+}
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+// ============================================================
+//  页面加载时检查登录状态
+// ============================================================
+window.onload = function() {
+  const user = getCurrentUser();
+  if (user) {
+    // 已登录，直接进入对话页
+    enterChatPage(user);
+  } else {
+    // 未登录，显示登录页
+    document.getElementById('loginPage').style.display = 'flex';
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+
+main_prompt_path: prompts/main_prompt.txt
+rag_summarize_prompt_path: prompts/rag_summarize.txt
+report_prompt_path: prompts/report_prompt.txt
+plan_prompt_path: prompts/plan_prompt.txt
+reflection_prompt_path: prompts/reflection_prompt.txt
+memory_extract_prompt_path: prompts/memory_extract_prompt.txt

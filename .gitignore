@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+dist/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 环境变量（含 API Key，切勿提交）
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 运行时生成
+logs/
+chroma_db/
+md5.text
+*.log
+app.db                  # SQLite 数据库文件（自动生成）
+app.db-journal          # SQLite 临时文件
+
+# 打包/临时
+*.zip
+*.tar.gz
+.cache/
+
+# 调试/临时脚本
+just_load.py
+debug_chunk.py
+chunk_preview/
+_check_db.py
+_test_*.py
+_fix_*.py
+scripts/_*.py
